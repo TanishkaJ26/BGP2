@@ -1,12 +1,12 @@
 ## 18/10/2026
 
-- **PATHS.py**
+#### PATHS.py
 - **src/bgpshield/paths.py**
-- Flips the Order: It converts network-facing paths (where the nearest router is first) into validation-ready paths (where the actual destination/origin AS is first).
+- **Flips the Order**: It converts network-facing paths (where the nearest router is first) into validation-ready paths (where the actual destination/origin AS is first).
 
-- Cleans up Loops: It removes any AS numbers that are repeated consecutively (stops infinite loops as their are no duplicates in an AS_SEQUENCE).
+- **Cleans up Loops**: It removes any AS numbers that are repeated consecutively (stops infinite loops as their are no duplicates in an AS_SEQUENCE).
 
-- Flags Bad Data: If it sees an "AS_SET" (which basically means "we don't know the exact path
+- **Flags Bad Data**: If it sees an "AS_SET" (which basically means "we don't know the exact path
 or it's messy"), it immediately marks the route as invalid. (LIMITATION)
 
 //AS_SEQUENCE is ordered and AS_SET is unordered
@@ -16,7 +16,7 @@ or it's messy"), it immediately marks the route as invalid. (LIMITATION)
 
 ## 19/10/2026
 
-- **ASPA.py**
+#### ASPA.py
 - **src/bgpshield/validate/aspa.py**
 - **Hop Evaluation (hop_eval)**
 Checks if an AS authorized the next AS as an upstream provider:
@@ -28,26 +28,42 @@ NO_ATTESTATION: No ASPA record exists in RPKI.
 - **Ramp Decomposition (verify_aspa_path)**
 Divides the path of length N into two directions:
 
-- Up-Ramp (Origin -> Apex): Moves forward checking customer-to-provider hops to find maximum reach (max_up, stops at INVALID) and strict reach (min_up, stops at non-VALID).
+- **Up-Ramp (Origin -> Apex)**: Moves forward checking customer-to-provider hops to find maximum reach (max_up, stops at INVALID) and strict reach (min_up, stops at non-VALID).
 
-- Down-Ramp (Peer -> Apex): Moves backward checking provider-to-customer hops to compute max_down and min_down.
+- **Down-Ramp (Peer -> Apex)**: Moves backward checking provider-to-customer hops to compute max_down and min_down.
 
 - **Verdict Resolution**
 
--INVALID: (max_up + max_down) <= N — even optimistically, the ramps cannot bridge the path, meaning an unauthorized hop is unavoidable (detects route leaks and hijacks).
+- **INVALID**: (max_up + max_down) <= N — even optimistically, the ramps cannot bridge the path, meaning an unauthorized hop is unavoidable (detects route leaks and hijacks).
 
--VALID: (min_up + min_down) > N (or one ramp spans all N ASes) — strictly authenticated hops fully bridge or overlap across the entire path.
+- **VALID**: (min_up + min_down) > N (or one ramp spans all N ASes) — strictly authenticated hops fully bridge or overlap across the entire path.
 
--UNKNOWN: Neither condition is met — no explicit violation exists, but missing attestations prevent full verification (supports safe incremental deployment).
+- **UNKNOWN**: Neither condition is met — no explicit violation exists, but missing attestations prevent full verification (supports safe incremental deployment).
 
 
-- **NET.py**
+#### NET.py
 - **src/bgpshield/net.py**
 
-- Local Disk Caching: Checks if dest_path already exists with a size > 0 bytes; if found and force=False, it skips the network request entirely.
+- **Local Disk Caching**: Checks if dest_path already exists with a size > 0 bytes; if found and force=False, it skips the network request entirely.
 
-- Atomic File Writes: Streams content in 1 MB chunks to a temporary .tmp file and executes an atomic os.replace only upon complete transfer, guaranteeing that partial or interrupted downloads never corrupt the cache.
+- **Atomic File Writes**: Streams content in 1 MB chunks to a temporary .tmp file and executes an atomic os.replace only upon complete transfer, guaranteeing that partial or interrupted downloads never corrupt the cache.
 
-- Polite Rate Limiting & Backoff: Uses an informative research User-Agent, parses the Retry-After header on HTTP 429/503 responses, and falls back to exponential backoff ($2.0 X 2^{attempt-1} seconds).
+- **Polite Rate Limiting & Backoff**: Uses an informative research User-Agent, parses the Retry-After header on HTTP 429/503 responses, and falls back to exponential backoff ($2.0 X 2^{attempt-1} seconds).
 
-- Robust Error Recovery: Retries up to 5 times on network or OS errors, unlinks lingering .tmp files after failures, and raises a chained RuntimeError if retries are exhausted.
+- **Robust Error Recovery**: Retries up to 5 times on network or OS errors, unlinks lingering .tmp files after failures, and raises a chained RuntimeError if retries are exhausted.
+
+
+#### RPKI.py
+- **src/bgpshield/ingest/rpki.py**
+
+- **Archive URL Builder (get_rpki_archive_url)**: Formats date inputs (YYYY-MM-DD) to target daily JSON repository dumps in RIPE NCC's archive structure.
+
+- **Payload Normalizer (parse_rpki_payload)**: Standardizes heterogeneous JSON entries into two collections:
+  - **VRPs (ROAs)**: Extracts IP prefixes, maximum lengths, and origin ASNs (cleaning "AS" prefixes and setting fallback prefix lengths).
+  - **ASPA**: Resolves schema variances across validator versions to generate deduplicated, sorted integer lists of authorized upstream provider_asns for each customer_as.
+  
+- **Parquet Persistence (save_as_parquet)**: Serializes records under strict PyArrow schemas (VRP_SCHEMA and ASPA_SCHEMA) with Snappy compression, safely emitting empty schema-compliant tables when no records exist.
+
+- **Pipeline Orchestrator (ingest_rpki)**: Manages the end-to-end workflow—checking existing Parquet partitions (date=YYYY-MM-DD), downloading via download_file, parsing payloads, and saving the split datasets.
+
+- **In-Memory Loader (load_aspa_dict)**: Reads an ASPA Parquet table and reconstructs an in-memory {customer_asn: set(provider_asns)} dictionary optimized for *O(1)* lookups during path validation.
