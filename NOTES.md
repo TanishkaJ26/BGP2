@@ -84,3 +84,17 @@ Divides the path of length N into two directions:
   - data/as_meta/month=YYYY-MM/metadata.parquet
   
 - **Idempotence & Caching:** Skips network requests and processing if both target Parquet files already exist on disk and force=False.
+
+
+#### BGP.py
+- **src/bgpshield/ingest/bgp.py**
+
+- **Multi-Collector Archive Resolution (get_collector_url)**: Maps dates and collector identifiers across RIPE RIS (rrc00, rrc06, rrc23 with .gz) and Route Views (route-views2, .sg, .sydney with .bz2).
+
+- **MRT Parsing & Extraction (parse_mrt_entry)**: Decodes TABLE_DUMP_V2 entries using mrtparse, extracts IP prefixes and peer indices, and parses BGP Attribute Type 2 (AS_PATH).
+
+- **Path Normalization (normalize_as_path)**: Converts wire-format receiver-first paths into analysis-ready origin-first paths (Origin -> Peer), collapses repetitive AS prepends, and flags invalid/deprecated AS_SET aggregations.
+
+- **Low-Memory Batch Writing (ingest_bgp)**: Iterates over records as a stream and flushes batches of 50,000 entries directly to disk via pq.ParquetWriter using Snappy compression, preventing memory exhaustion when handling millions of routes.
+
+- **Hive-Style Partitioning & Idempotence**: Outputs to data/routes/date=YYYY-MM-DD/collector=X/routes.parquet, skipping network downloads and processing if the target dataset is already cached.
