@@ -67,3 +67,20 @@ Divides the path of length N into two directions:
 - **Pipeline Orchestrator (ingest_rpki)**: Manages the end-to-end workflow—checking existing Parquet partitions (date=YYYY-MM-DD), downloading via download_file, parsing payloads, and saving the split datasets.
 
 - **In-Memory Loader (load_aspa_dict)**: Reads an ASPA Parquet table and reconstructs an in-memory {customer_asn: set(provider_asns)} dictionary optimized for *O(1)* lookups during path validation.
+
+
+## 21/10/2026
+#### META.py
+- **src/bgpshield/ingest/meta.py**
+
+- **Anti-Circular Topology Ingestion (get_previous_month):** For a given BGP snapshot month $M$, it fetches topology data from month $M-1$ (e.g., 2024-01 $\to$ 2023-12) to prevent concurrent BGP routing anomalies from biasing inferred graph relationships.
+
+- **CAIDA AS-Relationships (parse_caida_as_rel):** Downloads and decompresses .txt.bz2 serial-2 relationship dumps from CAIDA, parsing AS pairings and their relationship codes (-1 for provider-to-customer, 0 for peer-to-peer).
+
+- **RIR Delegated Statistics (parse_rir_delegated_stats):** Ingests delegated resource files from RIPE NCC, extracting asn records and expanding contiguous ranges (start + count) to map each individual ASN to its allocated ISO 2-letter country code.
+
+- **Parquet Serialization & Partitioning (ingest_meta):** Saves the processed records under strict schemas (REL_SCHEMA and META_SCHEMA) using Snappy compression into structured directories:
+  - data/as_rel/month=YYYY-MM/relationships.parquet
+  - data/as_meta/month=YYYY-MM/metadata.parquet
+  
+- **Idempotence & Caching:** Skips network requests and processing if both target Parquet files already exist on disk and force=False.
