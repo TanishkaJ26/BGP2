@@ -114,3 +114,23 @@ Divides the path of length N into two directions:
 - **Subnet Coverage Matching**: Uses route_net.subnet_of(vrp_net) to collect all applicable supernets and exact prefix matches covering a route.
 
 - **Columnar Loading (load_vrps_from_parquet)**: Directly reads pre-processed VRP Parquet partitions into memory to populate the lookup structures.
+
+
+#### Run.py
+- **src/bgpshield/validate/run.py**
+
+- **Orchestration & Batch Processing:** Acts as the central validation runner that joins ingested BGP routing tables (routes.parquet) with RPKI cryptographic records (vrps.parquet and aspas.parquet).
+
+- **Memory-Bounded Streaming:** Iterates through routes using pyarrow.parquet.ParquetFile.iter_batches() in chunks of 50,000, streaming results directly to disk via ParquetWriter to maintain a constant $O(1)$ memory footprint.
+
+- **Dual Security Validation:**
+
+  - ROV (RFC 6811): Checks (prefix, origin_asn) using RovEngine to flag prefix hijacks as Valid, Invalid, or NotFound.
+  - ASPA (draft §6): Validates the origin-first AS path against customer-provider attestations via verify_aspa_path to detect route leaks as Valid, Invalid, or Unknown.
+  
+- **AS_SET Deprecation Handling:** Automatically flags routes containing AS_SET aggregations (is_invalid_as_set) as Invalid per BGP best practices.
+
+- **Adoption & Waterfall Telemetry:** Computes path-level deployment metrics via check_publisher_characteristics:
+  - has_publisher_on_path: Tracks whether at least one AS on the path publishes ASPA records.- has_adjacent_publishers: Checks if at least two consecutive ASes publish records, indicating directly verifiable links.
+  
+- **Partitioned & Idempotent Storage:** Writes Snappy-compressed Parquet tables to data/rov_results/... and data/aspa_results/..., skipping processing if results already exist and force=False.
