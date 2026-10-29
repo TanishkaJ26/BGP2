@@ -98,3 +98,19 @@ Divides the path of length N into two directions:
 - **Low-Memory Batch Writing (ingest_bgp)**: Iterates over records as a stream and flushes batches of 50,000 entries directly to disk via pq.ParquetWriter using Snappy compression, preventing memory exhaustion when handling millions of routes.
 
 - **Hive-Style Partitioning & Idempotence**: Outputs to data/routes/date=YYYY-MM-DD/collector=X/routes.parquet, skipping network downloads and processing if the target dataset is already cached.
+
+
+## 29/10/2026
+#### ROV.py
+- **src/bgpshield/validate/rov.py**
+
+- **RFC 6811 State Evaluation (validate_origin):**
+    - **NotFound**: No VRP covers the announced prefix.
+    - **Valid**: At least one covering VRP matches the origin ASN (allowed_asn == origin_asn) and permits the announcement's prefix length (route_len <= max_len).
+    - **Invalid**: Covering VRPs exist, but none satisfy both the ASN match and maximum length restriction.
+
+- **Dual-Family In-Memory Index (RovEngine)**: Separates IPv4 and IPv6 lookup structures (ipv4_roas and ipv6_roas) into dictionaries mapping ipaddress network objects to lists of (max_length, origin_asn) rules.
+
+- **Subnet Coverage Matching**: Uses route_net.subnet_of(vrp_net) to collect all applicable supernets and exact prefix matches covering a route.
+
+- **Columnar Loading (load_vrps_from_parquet)**: Directly reads pre-processed VRP Parquet partitions into memory to populate the lookup structures.
