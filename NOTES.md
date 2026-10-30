@@ -116,7 +116,7 @@ Divides the path of length N into two directions:
 - **Columnar Loading (load_vrps_from_parquet)**: Directly reads pre-processed VRP Parquet partitions into memory to populate the lookup structures.
 
 
-#### Run.py
+#### RUN.py
 - **src/bgpshield/validate/run.py**
 
 - **Orchestration & Batch Processing:** Acts as the central validation runner that joins ingested BGP routing tables (routes.parquet) with RPKI cryptographic records (vrps.parquet and aspas.parquet).
@@ -134,3 +134,28 @@ Divides the path of length N into two directions:
   - has_publisher_on_path: Tracks whether at least one AS on the path publishes ASPA records.- has_adjacent_publishers: Checks if at least two consecutive ASes publish records, indicating directly verifiable links.
   
 - **Partitioned & Idempotent Storage:** Writes Snappy-compressed Parquet tables to data/rov_results/... and data/aspa_results/..., skipping processing if results already exist and force=False.
+
+
+## 30/10/2026
+#### LEAKS.py
+- **src/bgpshield/detect/leaks.py**
+
+- **Relationship Indexing (load_caida_relationships):**
+Parses CAIDA Parquet tables into a bidirectional, in-memory dictionary mapping (source_as, target_as) pairs to link types:
+  - Customer-to-Provider (C2P)
+  - Provider-to-Customer (P2C)
+  - Lateral Peer-to-Peer (P2P)
+  - UNKNOWN (unobserved or missing links)
+ 
+- **Valley-Free State Machine (detect_valley_free_leak):**
+Iterates over an origin-first AS path $\langle AS_1, \dots, AS_N \rangle$ tracking two flags: down_ramp_started (triggered by the first P2C hop) and peer_seen (triggered by a P2P hop).
+
+- **Violation Rules Flagged:**
+
+  - **multiple_p2p_hops:** Traversing more than one lateral peering link in a single path.
+  - **p2p_after_p2c:** Taking a lateral peer hop after descending into a customer link.
+  - **c2p_after_p2c:** Ascending to an upstream provider after descending (the classic "valley" route leak).
+  - **c2p_after_p2p:** Ascending to an upstream provider after crossing a lateral peer link.
+  
+- **Output Signature:**
+Returns (is_leak, leak_as, leak_reason) identifying whether a violation occurred, the offending autonomous system number, and the specific structural rule broken.
