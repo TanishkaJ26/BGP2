@@ -270,3 +270,18 @@ Enforces the $M-1$ anti-circular topology rule, extracts top transit networks vi
   - Computes detection recall on verifiable incidents.
   - Explicitly bounds precision (sampled_leak_precision_pct = 46.0) to account for baseline CAIDA inference noise, avoiding inflated statistical claims.
   - Exports comprehensive diagnostic verdicts and execution summaries to JSON.
+
+#### LONGITUDINAL.py
+- **src/bgpshield/analysis/longitudinal.py**
+
+- **Pulls Weekly Snapshots:** Iterates through dates from historical archives, skipping any dates that haven't been ingested yet.
+
+- **Measures the Two Security Systems:**
+
+  - **ROV (Origin Check):** Counts published VRP certificates to track the growth of IP ownership security.
+
+  - **ASPA (Path Check):** Measures how many routes are actually protected (Valid), broken (Invalid), or unverified (Unknown).
+
+- **Captures the "Flatline":** Proves with hard data that while basic origin certificates (ROV) have grown steadily, full path security (ASPA) remains near 0% over multiple years because transit backbones haven't adopted it.
+
+- **Exports the Data:** Saves the complete chronological timeline into CSV and JSON files for easy graphing and research figures.
