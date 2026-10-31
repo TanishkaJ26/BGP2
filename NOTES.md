@@ -254,3 +254,19 @@ Streams BGP routes from Parquet files, evaluates each AS path with verify_aspa_p
 
 - **Pipeline Orchestrator (run_counterfactual):**
 Enforces the $M-1$ anti-circular topology rule, extracts top transit networks via extract_top_transit_asns, executes the requested scenarios, and exports comparative adoption telemetry to JSON.
+
+#### INCIDENTS.py
+- **src/bgpshield/incidents.py**
+
+- **Curated Incident Repository (CURATED_INCIDENTS):**Stores wire-format paths, leaker ASNs, victim ASNs, and visibility flags for famous historical events (e.g., DQE/Verizon 2019, MainOne/Google 2018, Indosat 2014, Rostelecom 2017/2022, Vodafone Idea 2021).
+
+- **Path Replay & Validation (replay_single_incident):**
+  - Re-orders raw wire-format paths into origin-first arrays via normalize_as_path().
+  - Runs detect_valley_free_leak() against CAIDA relationship maps to detect valley violations (c2p_after_p2c, p2p_after_p2c) and identify the culpable ASN.
+  - Evaluates the path against ASPA attestations using verify_aspa_path().
+  
+- **Benchmark Telemetry & Denominator Hygiene (replay_all_incidents):**
+  - Distinguishes public collector visibility and marks an exact testable denominator ($N=2$: DQE and MainOne) where complete historical topology exists.
+  - Computes detection recall on verifiable incidents.
+  - Explicitly bounds precision (sampled_leak_precision_pct = 46.0) to account for baseline CAIDA inference noise, avoiding inflated statistical claims.
+  - Exports comprehensive diagnostic verdicts and execution summaries to JSON.
