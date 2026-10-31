@@ -175,3 +175,27 @@ Returns (is_leak, leak_as, leak_reason) identifying whether a violation occurred
   - Safely ignores short paths ($\le 2$ hops) and paths with deprecated AS_SET aggregations.- Evaluates valid paths via detect_valley_free_leak(), recording the offending ASN (leak_asn) and specific violation reason (c2p_after_p2c, p2p_after_p2c, multiple_p2p_hops).
   
 - **Chunked Storage & Idempotence:** Flushes evaluated batches directly to data/leaks/date=YYYY-MM-DD/collector=X/leaks.parquet using Snappy compression, exiting early if the target file is already present on disk.
+
+#### ADOPTION.PY
+- **src/bgpshield/analysis/adoption.py**
+
+- **Global Network Adoption Rate:**
+Compares total unique ASPA publishers in RPKI (customer_as records) against all distinct active autonomous systems observed in the BGP routing table to determine the overall deployment percentage (network_adoption_pct).
+
+- **The Composability Waterfall Analysis:**
+Measures the practical decay of ASPA security across three cascading tiers:
+
+  - Route Presence (route_presence_pct): Routes containing at least one AS that publishes an ASPA record (has_publisher_on_path).
+
+  - Adjacent Validation (adjacent_validation_pct): Routes containing at least two consecutive ASes publishing ASPA records (has_adjacent_publishers), enabling direct hop authentication.
+
+  - End-to-End Valid (end_to_end_valid_pct): Routes where valid attestations successfully bridge the entire path from origin to collector.
+
+- **Verdict Distribution:**
+Aggregates the total counts of final verification outcomes: Valid, Invalid, and Unknown.
+
+- **Memory-Optimized Columnar Streaming:**
+Uses ParquetFile.iter_batches() with column projection (origin_asn, peer_asn, aspa_state, etc.) to stream millions of route evaluations without loading massive tables into memory.
+
+- **JSON Export Pipeline (analyze_adoption):**
+Locates the date- and collector-partitioned Parquet inputs, calculates all metrics, and optionally exports the results as a formatted JSON report for plotting and empirical research analysis.
