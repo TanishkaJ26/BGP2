@@ -201,6 +201,7 @@ Uses ParquetFile.iter_batches() with column projection (origin_asn, peer_asn, as
 Locates the date- and collector-partitioned Parquet inputs, calculates all metrics, and optionally exports the results as a formatted JSON report for plotting and empirical research analysis.
 
 #### CORRECTNESS.py
+- **src/bgpshield/analysis/correctness.py**
 
 - **Record Completeness Assessment (evaluate_record_completeness):**
   - Compares customer-declared providers in ASPA records against active customer-to-provider (C2P) links inferred from CAIDA topology data.
@@ -216,3 +217,22 @@ Locates the date- and collector-partitioned Parquet inputs, calculates all metri
   - Enforces the anti-circular dependency rule by loading CAIDA topology from month $M-1$ relative to the BGP snapshot.
   - Coordinates completeness and false-invalid evaluations.
   - Ranks the top $N$ most frequently omitted provider ASNs and exports the aggregated telemetry to JSON.
+
+
+#### REGIONAL.py
+- **src/bgpshield/analysis/regional.py**
+
+- **Spearman's Rank Correlation Engine (compute_spearmans_rho):**
+  - Implements a standalone rank correlation calculator with fractional tie-handling.
+  - Measures the monotonic relationship between an AS's Customer Cone size (its topological footprint/influence) and its binary ASPA adoption status ($0.0$ or $1.0$).
+  - A near-zero or negative correlation mathematically confirms topological inversion (large carriers lagging behind small edge networks).
+   
+- **National Transit Backbone Inspection (analyze_country_transit):**
+  - Filters AS metadata by country code (defaulting to "IN" for India).
+  - Ranks domestic networks descending by customer cone size to isolate key national transit providers (e.g., Tata, Airtel, Jio).
+  - Checks whether each top carrier has published an ASPA record and tallies adoption among the top $N$ transit backbones.
+    
+- **Analysis Orchestrator (analyze_regional):**
+  - Enforces the anti-circular dependency rule by pairing the current ASPA snapshot date with CAIDA metadata from month $M-1$.
+  - Executes the correlation and national transit assessments.
+  - Packages the metrics into a structured dictionary and optionally writes it to a JSON export file.
