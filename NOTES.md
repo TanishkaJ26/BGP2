@@ -159,3 +159,19 @@ Iterates over an origin-first AS path $\langle AS_1, \dots, AS_N \rangle$ tracki
   
 - **Output Signature:**
 Returns (is_leak, leak_as, leak_reason) identifying whether a violation occurred, the offending autonomous system number, and the specific structural rule broken.
+
+
+## 31/10/2026
+#### RUN.py
+- **src/bgpshield/detect/run.py**
+
+- **Anti-Circular Topology Loading:** Resolves the BGP snapshot's prior month (M-1) via get_previous_month() to load CAIDA topology files. This prevents anomalous routes from month $M$ from corrupting the baseline relationship graph used for evaluation.
+
+- **In-Memory Relationship Index:** Loads CAIDA links into a bidirectional lookup dictionary using load_caida_relationships(), categorizing hops as customer-to-provider (c2p), provider-to-customer (p2c), or lateral peer (p2p).
+
+- **Memory-Bounded Streaming:** Iterates through routes.parquet in batches of 50,000 using PyArrow's streaming reader (iter_batches) to prevent high RAM usage when processing large routing tables.
+
+- **Leak Detection Rules:**
+  - Safely ignores short paths ($\le 2$ hops) and paths with deprecated AS_SET aggregations.- Evaluates valid paths via detect_valley_free_leak(), recording the offending ASN (leak_asn) and specific violation reason (c2p_after_p2c, p2p_after_p2c, multiple_p2p_hops).
+  
+- **Chunked Storage & Idempotence:** Flushes evaluated batches directly to data/leaks/date=YYYY-MM-DD/collector=X/leaks.parquet using Snappy compression, exiting early if the target file is already present on disk.
