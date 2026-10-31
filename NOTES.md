@@ -199,3 +199,20 @@ Uses ParquetFile.iter_batches() with column projection (origin_asn, peer_asn, as
 
 - **JSON Export Pipeline (analyze_adoption):**
 Locates the date- and collector-partitioned Parquet inputs, calculates all metrics, and optionally exports the results as a formatted JSON report for plotting and empirical research analysis.
+
+#### CORRECTNESS.py
+
+- **Record Completeness Assessment (evaluate_record_completeness):**
+  - Compares customer-declared providers in ASPA records against active customer-to-provider (C2P) links inferred from CAIDA topology data.
+  - Identifies omitted upstream providers ($\text{inferred providers} \setminus \text{declared providers}$).
+  - Tracks which networks omit upstreams and tallies the most frequently forgotten transit backbones (missing_provider_frequency).
+  
+- **False-Invalid Rate Calculation (compute_false_invalids):**
+  - Inspects paths marked Invalid by ASPA verification, excluding malformed AS_SET routes.
+  - Cross-checks each invalid path against CAIDA topology using detect_valley_free_leak().
+  - Flags paths as false invalids if they are commercially and structurally valid (valley-free) under the Gao-Rexford model, meaning they were rejected solely due to incomplete ASPA declarations.
+  
+- **Analysis Orchestration (analyze_correctness):**
+  - Enforces the anti-circular dependency rule by loading CAIDA topology from month $M-1$ relative to the BGP snapshot.
+  - Coordinates completeness and false-invalid evaluations.
+  - Ranks the top $N$ most frequently omitted provider ASNs and exports the aggregated telemetry to JSON.
