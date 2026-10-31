@@ -236,3 +236,21 @@ Locates the date- and collector-partitioned Parquet inputs, calculates all metri
   - Enforces the anti-circular dependency rule by pairing the current ASPA snapshot date with CAIDA metadata from month $M-1$.
   - Executes the correlation and national transit assessments.
   - Packages the metrics into a structured dictionary and optionally writes it to a JSON export file.
+
+#### COUNTERFACTUAL.py
+- **src/bgpshield/counterfactual.py**
+
+- **Progressive Adoption Scenarios:**
+  - **S0 (Empirical Baseline):** Current real-world ASPA records from RPKI.
+  - **S1 (Top-100 Core):** Baseline plus the top 100 global transit backbones ranked by CAIDA customer cone size.
+  - **S2 (Top-1,000 Core):** Baseline plus the top 1,000 global networks (Tier-1s, Tier-2s, and regional transit hubs).
+  - **S3 (Universal Upper Bound):** Theoretical maximum where all routed networks publish attestations with their inferred providers.
+  
+- **Synthetic Attestation Generation (build_synthetic_aspas):**
+Infers upstream transit providers from CAIDA customer-to-provider (C2P) links and synthetically equips target ASNs with complete provider authorizations.
+
+- **Route Simulation Engine (simulate_scenario):**
+Streams BGP routes from Parquet files, evaluates each AS path with verify_aspa_path against the scenario's synthetic ruleset, and tracks the shift in validation states (Valid, Invalid, Unknown) alongside repaired down-ramps.
+
+- **Pipeline Orchestrator (run_counterfactual):**
+Enforces the $M-1$ anti-circular topology rule, extracts top transit networks via extract_top_transit_asns, executes the requested scenarios, and exports comparative adoption telemetry to JSON.
