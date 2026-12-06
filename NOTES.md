@@ -285,3 +285,58 @@ Enforces the $M-1$ anti-circular topology rule, extracts top transit networks vi
 - **Captures the "Flatline":** Proves with hard data that while basic origin certificates (ROV) have grown steadily, full path security (ASPA) remains near 0% over multiple years because transit backbones haven't adopted it.
 
 - **Exports the Data:** Saves the complete chronological timeline into CSV and JSON files for easy graphing and research figures.
+
+
+## 6/12/2026
+#### REPRODUCE.py
+- **src/bgpshield/reproduce.py**
+
+- **Full Clean-Room Execution (run_reproduce):**
+  - Orchestrates the complete workflow from scratch on a reference snapshot (2026-09-01, collector rrc06 by default): ingest_rpki() $\to$ ingest_meta() $\to$ ingest_bgp() $\to$ run_validation() $\to$ run_detection().
+  
+- **Fast Count Extraction (extract_run_counts):**
+  - Uses Parquet footer metadata and column projection to tally total routes, valid ROV entries, invalid ASPA paths, and detected leaks without loading full datasets into memory.
+  
+- **Determinism & Performance Auditing:**
+  - Compares generated counts against exact expected values in a JSON fixture (MATCH vs. MISMATCH).
+  - Enforces an execution time ceiling (budget_seconds = 1800, printing PASS vs. FAIL).
+  
+- **Fixture Management (update_fixture=True):**
+  - Supports overwriting baseline reference fixtures when intentionally updating ground-truth numbers.
+
+#### EXPORT.py
+- **src/bgpshield/export.py**
+
+- **Modular Export Execution:**
+  Sequentially triggers every analytical engine and writes its output to disk:
+
+  - **RQ1 (aspa_adoption.json):** Calls analyze_adoption() for the Composability Waterfall metrics.
+
+  - **RQ2 (correctness.json):** Calls analyze_correctness() for record hygiene and false-invalid rates.
+
+  - **RQ4 (regional.json):** Calls analyze_regional() for Spearman's 𝜌 and country-level transit backbones (defaulting to "IN").
+
+  - **RQ3 (counterfactual.json):** Calls run_counterfactual() for S0–S3 core adoption simulations.
+
+  - **Historical Benchmarks (incidents.json):** Loads 𝑀−1 CAIDA relationships and RPKI ASPAs to execute replay_all_incidents().
+
+  - **Time-Series Trends (longitudinal.json):** Runs analyze_longitudinal() across provided snapshot dates.
+
+- **Graceful Fault Tolerance:** 
+  Wraps each module in try...except FileNotFoundError blocks. If upstream Parquet tables for a specific research question have not been generated yet, it logs a warning, records the exact skip reason, and continues exporting the remaining datasets rather than crashing.
+
+- **Metadata Manifest (manifest.json):**
+ Generates a provenance file recording the snapshot date, collector ID, M−1 topology month, a status ledger of all exported files, and an explicit scope_caveat warning the frontend that single-collector numbers differ from multi-collector paper aggregates.
+
+#### REPORT.py
+- **src/bgpshield/report.py**
+
+Generates all seven publication-grade (300 DPI) Matplotlib figures into `figures/` from exported JSON analytics (`web/public/data/`) using headless `Agg` rendering:
+
+- **Fig. 1 (`fig1_architecture.png`):** Clean-room ingestion pipeline diagram highlighting the $M-1$ anti-circular CAIDA topology decoupling.
+- **Fig. 2 (`fig2_state_machine.png`):** ASPA coordinate normalization (`AS_SET` sanitization, receiver-to-origin reversal) and valley-free ramp decomposition state machine (`INVALID`, `UNKNOWN`, `VALID`).
+- **Fig. 3 (`fig3_waterfall.png` — RQ1):** *Composability Waterfall* funnel illustrating the drop-off from route presence (~39.6%) to end-to-end validated paths (~0.05%).
+- **Fig. 4 (`fig4_inversion.png` — RQ4):** *Topological Inversion Paradox* scatter plot ($\log_{10}$ Customer Cone Size vs. ASPA adoption) annotated with Spearman's $\rho$, contrasting edge-network clustering against the transit core void.
+- **Fig. 5 (`fig5_regional_hygiene.png` — RQ2 & RQ4):** Dual-panel comparison of operator record omissions and false-invalid rates alongside regional and national transit backbone adoption deficits.
+- **Fig. 6 (`fig6_counterfactual.png` — RQ3):** Counterfactual recovery curves (`S0`–`S3`) across filtering policies (`F-all`, `F-top100`, `F-top20`), demonstrating >68% broken down-ramp resolution under Top-100 core adoption (`S1`).
+- **Fig. 7 (`fig7_longitudinal.png`):** Multi-year dual-axis timeline (2023–2026) contrasting steady growth in cumulative ASPA records against the near-zero flatline in end-to-end path validation.
