@@ -28,3 +28,6 @@ packages = ["src/bgpshield"]
 dev = [
     "pytest>=8.0.0",
 ]
+
+[project.scripts]
+bgpshield = "bgpshield.cli:main"

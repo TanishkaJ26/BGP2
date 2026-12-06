@@ -99,6 +99,7 @@ def ingest_meta(
     snapshot_month: str,
     data_dir: Path,
     raw_cache_dir: Path,
+    skip_asrank: bool = False,
     force: bool = False,
 ) -> Tuple[Path, Path]:
     """

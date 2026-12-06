@@ -340,3 +340,15 @@ Generates all seven publication-grade (300 DPI) Matplotlib figures into `figures
 - **Fig. 5 (`fig5_regional_hygiene.png` — RQ2 & RQ4):** Dual-panel comparison of operator record omissions and false-invalid rates alongside regional and national transit backbone adoption deficits.
 - **Fig. 6 (`fig6_counterfactual.png` — RQ3):** Counterfactual recovery curves (`S0`–`S3`) across filtering policies (`F-all`, `F-top100`, `F-top20`), demonstrating >68% broken down-ramp resolution under Top-100 core adoption (`S1`).
 - **Fig. 7 (`fig7_longitudinal.png`):** Multi-year dual-axis timeline (2023–2026) contrasting steady growth in cumulative ASPA records against the near-zero flatline in end-to-end path validation.
+
+#### CLI.py
+
+### Command-Line Interface (`src/bgpshield/cli.py`)
+
+Provides the unified `bgpshield` entry point orchestrating all 15 pipeline, analysis, and artifact generation subcommands:
+
+- **Configuration & Logging:** Resolves YAML settings (`data_dir`, `raw_dir`, collectors) via `--config`, `BGPSHIELD_CONFIG`, or upward directory discovery of `config/default.yaml`, with `--verbose` debug logging to `stderr`.
+- **Data Ingestion (`ingest-rpki`, `ingest-bgp`, `ingest-meta`):** Downloads and parses daily RPKI VRPs/ASPAs (with weekly backfill ranges via `--from`/`--to`/`--every`), MRT routing dumps across collectors, and monthly CAIDA AS-relationship/AS-Rank metadata.
+- **Validation & Leak Detection (`validate`, `detect`):** Executes RFC 6811 ROV, ASPA path verification, and RFC 7908 valley-free leak detection over partitioned Parquet tables, supporting `--limit` for smoke runs and `--force` for re-computation.
+- **Research Analytics (`adoption`, `correctness`, `counterfactual`, `incidents`, `regional`, `longitudinal`):** Runs RQ1–RQ4 metrics, counterfactual adoption simulations (`S0`–`S3`), historical incident replays (`--list` supported), and multi-snapshot time-series aggregations (with automatic `date=*` partition discovery), outputting formatted JSON/CSV.
+- **Artifacts & Reproducibility (`export`, `report`, `reproduce`, `version`):** Exports static dashboard JSONs to `web/public/data/`, renders all seven 300 DPI publication figures into `figures/`, and runs the end-to-end acceptance test harness against committed fixtures.
