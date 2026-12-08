@@ -352,3 +352,35 @@ Provides the unified `bgpshield` entry point orchestrating all 15 pipeline, anal
 - **Validation & Leak Detection (`validate`, `detect`):** Executes RFC 6811 ROV, ASPA path verification, and RFC 7908 valley-free leak detection over partitioned Parquet tables, supporting `--limit` for smoke runs and `--force` for re-computation.
 - **Research Analytics (`adoption`, `correctness`, `counterfactual`, `incidents`, `regional`, `longitudinal`):** Runs RQ1–RQ4 metrics, counterfactual adoption simulations (`S0`–`S3`), historical incident replays (`--list` supported), and multi-snapshot time-series aggregations (with automatic `date=*` partition discovery), outputting formatted JSON/CSV.
 - **Artifacts & Reproducibility (`export`, `report`, `reproduce`, `version`):** Exports static dashboard JSONs to `web/public/data/`, renders all seven 300 DPI publication figures into `figures/`, and runs the end-to-end acceptance test harness against committed fixtures.
+
+
+## 8/12/2026
+
+#### Ingestion Fixes & Enhancements (`rpki.py`, `bgp.py`, `meta.py`)
+- **Multi-TA RPKI Ingestion (`src/bgpshield/ingest/rpki.py`):**
+  - Updated `get_rpki_archive_url` and `ingest_rpki` to fetch Routinator `output.json.xz` dumps across all 5 RIR Trust Anchors (`afrinic`, `apnic`, `arin`, `lacnic`, `ripencc`) via `lzma`.
+  - Updated `load_aspa_dict` to union `provider_asns` across records per `customer_as` (U-SPAS).
+- **MRT `AS_PATH` Parsing Fix (`src/bgpshield/ingest/bgp.py`):**
+  - Added `_extract_type_code` and numeric string ASN parsing (`asn.isdigit()`) in `parse_mrt_entry` to support `mrtparse >= 2.0` (`{2: 'AS_PATH'}`, `{2: 'AS_SEQUENCE'}`, and stringified ASNs), resolving the 0-route ingestion bug.
+- **5-RIR Country Mapping & Customer Cones (`src/bgpshield/ingest/meta.py`):**
+  - Fixed `CAIDA_AS_REL_BASE` serial-2 URL template (`{ym}01.as-rel2.txt.bz2`) and expanded delegated stats ingestion (`RIR_STATS_URLS`) across all 5 RIRs (`afrinic`, `apnic`, `arin`, `lacnic`, `ripencc`) with offline fallback to cached files.
+  - Added `compute_customer_cones` using iterative Tarjan SCC condensation + big-int bitmask propagation over CAIDA `rel_type == -1` links to populate live `customer_cone_size` and global `rank` in `metadata.parquet`.
+
+#### Validation Performance & Reproducibility (`rov.py`, `reproduce.py`, `incidents.py`)
+- **Prefix-Length Bitmask ROV Engine (`src/bgpshield/validate/rov.py`):**
+  - Replaced the $O(N_{\text{VRPs}})$ linear scan in `RovEngine.validate_origin` with IPv4/IPv6 prefix-length-indexed bitmask tables (`_v4_by_len`, `_v6_by_len`) and a per-prefix covering-rule cache (`_covering_cache`), reducing validation of ~6.75M–6.90M routes against ~1M VRPs to ~60–80 seconds.
+- **Reproducibility Baseline (`src/bgpshield/reproduce.py`, `tests/fixtures/reproduce_small.json`):**
+  - Generated `tests/fixtures/reproduce_small.json` and aligned `DEFAULT_FIXTURE["counts"]["aspa_invalid"]` to `4,172` (`3,142` ASPA path invalids + `1,030` `AS_SET` invalids), matching `6,751,923` routes, `4,812,513` ROV-valid routes, and `429,211` detected leaks on `2026-09-01` (`rrc06`).
+- **Dynamic Incident Precision (`src/bgpshield/incidents.py`):**
+  - Replaced the static `sampled_leak_precision_pct` (`46.0`) and denominator text in `replay_all_incidents` with live precision and testable counts computed from the replayed incident results.
+
+#### Live-First Export, Reporting & Dynamic Date Resolution (`export.py`, `report.py`, `dates.py`, `cli.py`)
+- **100% Live-Calculated Figures (`src/bgpshield/report.py`, `src/bgpshield/export.py`):**
+  - Removed all hardcoded/fallback numerical series from `report.py`; Figs. 3–7 now strictly require live exported JSONs (`_require_json`) and live Parquet tables (`routes.parquet`, `aspas.parquet`, `metadata.parquet`).
+  - Replaced `scipy.stats.spearmanr` with `bgpshield.analysis.regional.compute_spearmans_rho` (no `scipy` dependency) and streamed `routes.parquet` in batches in `_compute_transit_presence_pct`.
+  - Updated `export_dashboard_data` to auto-discover all validated `date=*` partitions for `longitudinal.json`, and updated `generate_all_reports` with `_resolve_latest_validated_date`, `_needs_export_refresh` (auto-refreshing stale JSON exports), `_save_figure` (stamping `Generated: YYYY-MM-DD`), aligned Fig. 2 inequalities (`<= N`, `> N`), and adjusted Fig. 6 label spacing.
+- **Dynamic UTC Dates & `live` Subcommand (`src/bgpshield/dates.py`, `src/bgpshield/cli.py`):**
+  - Added `latest_utc_snapshot_date()` / `resolve_date()` (defaulting `--date` across pipeline commands to `"latest"` UTC finalized snapshot rather than a fixed date), plus `bgpshield live` (`run_live_pipeline`) and `bgpshield report --sync` / `--refresh` flags.
+- **Live Snapshots & Tests (`tests/`):**
+  - Ingested, validated, and exported live snapshots for `2026-09-01`, `2026-12-07`, and `2026-12-08` (`rrc06`), regenerating `web/public/data/*.json` and all seven `figures/*.png`.
+  - Added/updated regression tests in `tests/test_ingest_bgp.py`, `tests/test_ingest_meta.py`, `tests/test_report.py`, and `tests/test_cli.py`.
