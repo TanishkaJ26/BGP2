@@ -1,0 +1,21 @@
+{
+  "total_routes": 6751923,
+  "total_routed_networks": 86237,
+  "total_aspa_publishers": 2822,
+  "network_adoption_pct": 3.27,
+  "waterfall": {
+    "route_presence_count": 2498170,
+    "route_presence_pct": 37.0,
+    "adjacent_validation_count": 94278,
+    "adjacent_validation_pct": 1.4,
+    "end_to_end_valid_count": 14913,
+    "end_to_end_valid_pct": 0.22
+  },
+  "verdicts": {
+    "valid": 14913,
+    "invalid": 4172,
+    "unknown": 6732838
+  },
+  "date": "2026-09-01",
+  "collector": "rrc06"
+}

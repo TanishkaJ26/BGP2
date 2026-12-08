@@ -1,0 +1,124 @@
+{
+  "total_curated_incidents": 7,
+  "visible_to_public_collectors": 4,
+  "testable_denominator": 2,
+  "detected_testable_incidents": 0,
+  "recall_on_testable": 0.0,
+  "sampled_leak_precision_pct": 0.0,
+  "limitation_note": "Incident replay recall rests on an empirical denominator of 2 testable historical events; it represents an exact count rather than a general statistical estimate.",
+  "incidents": [
+    {
+      "id": "INC-2019-DQE",
+      "name": "DQE / Allegheny / Verizon Leak",
+      "normalized_path": [
+        13335,
+        396531,
+        33154,
+        701
+      ],
+      "detected_as_leak": false,
+      "leak_asn": null,
+      "leak_reason": null,
+      "aspa_state": "Unknown",
+      "correct_detection": false,
+      "collector_visible": true,
+      "testable": true
+    },
+    {
+      "id": "INC-2018-MAINONE",
+      "name": "MainOne / Google Leak",
+      "normalized_path": [
+        15169,
+        37282,
+        4809
+      ],
+      "detected_as_leak": false,
+      "leak_asn": null,
+      "leak_reason": null,
+      "aspa_state": "Unknown",
+      "correct_detection": false,
+      "collector_visible": true,
+      "testable": true
+    },
+    {
+      "id": "INC-2014-INDOSAT",
+      "name": "Indosat Global Route Hijack/Leak",
+      "normalized_path": [
+        15169,
+        4761,
+        3356
+      ],
+      "detected_as_leak": false,
+      "leak_asn": null,
+      "leak_reason": null,
+      "aspa_state": "Unknown",
+      "correct_detection": false,
+      "collector_visible": true,
+      "testable": false
+    },
+    {
+      "id": "INC-2017-ROSTELECOM",
+      "name": "Rostelecom Financial Leak",
+      "normalized_path": [
+        26415,
+        12389,
+        1299
+      ],
+      "detected_as_leak": false,
+      "leak_asn": null,
+      "leak_reason": null,
+      "aspa_state": "Unknown",
+      "correct_detection": false,
+      "collector_visible": true,
+      "testable": false
+    },
+    {
+      "id": "INC-2020-VODAFONE",
+      "name": "Vodafone Idea Indian Sub-prefix Leak",
+      "normalized_path": [
+        9498,
+        55410,
+        3356
+      ],
+      "detected_as_leak": false,
+      "leak_asn": null,
+      "leak_reason": null,
+      "aspa_state": "Unknown",
+      "correct_detection": false,
+      "collector_visible": false,
+      "testable": false
+    },
+    {
+      "id": "INC-2015-TELEKOM-MY",
+      "name": "Telekom Malaysia Global Leak",
+      "normalized_path": [
+        7018,
+        4788,
+        3356
+      ],
+      "detected_as_leak": false,
+      "leak_asn": null,
+      "leak_reason": null,
+      "aspa_state": "Unknown",
+      "correct_detection": false,
+      "collector_visible": false,
+      "testable": false
+    },
+    {
+      "id": "INC-2022-ROSTELECOM",
+      "name": "Rostelecom Large-scale Prefix Divert",
+      "normalized_path": [
+        13335,
+        12389,
+        1299
+      ],
+      "detected_as_leak": false,
+      "leak_asn": null,
+      "leak_reason": null,
+      "aspa_state": "Unknown",
+      "correct_detection": false,
+      "collector_visible": false,
+      "testable": false
+    }
+  ]
+}

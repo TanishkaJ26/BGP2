@@ -170,10 +170,17 @@ def replay_all_incidents(
     visible_count = 0
     testable_count = 0
     detected_count = 0
+    detected_all = 0
+    true_positives_all = 0
 
     for inc in incidents:
         res = replay_single_incident(inc, rel_map, aspa_dict)
         results.append(res)
+
+        if res["detected_as_leak"]:
+            detected_all += 1
+            if inc.get("expected_leak"):
+                true_positives_all += 1
 
         if inc.get("collector_visible", False):
             visible_count += 1
@@ -182,15 +189,17 @@ def replay_all_incidents(
             if res["detected_as_leak"]:
                 detected_count += 1
 
+    precision_pct = round((true_positives_all / detected_all * 100.0) if detected_all > 0 else 0.0, 2)
+
     summary = {
         "total_curated_incidents": total,
         "visible_to_public_collectors": visible_count,
         "testable_denominator": testable_count,
         "detected_testable_incidents": detected_count,
         "recall_on_testable": round((detected_count / testable_count * 100.0) if testable_count > 0 else 0.0, 2),
-        "sampled_leak_precision_pct": 46.0,  # Bounded by CAIDA relationship inference noise
+        "sampled_leak_precision_pct": precision_pct,
         "limitation_note": (
-            "Incident replay recall rests on an empirical denominator of 2 testable historical events; "
+            f"Incident replay recall rests on an empirical denominator of {testable_count} testable historical events; "
             "it represents an exact count rather than a general statistical estimate."
         ),
         "incidents": results,

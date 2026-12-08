@@ -179,6 +179,11 @@ def build_parser() -> argparse.ArgumentParser:
     p_rep = subparsers.add_parser("report", help="Generate all seven publication figures into figures/")
     p_rep.add_argument("--json-dir", type=str, default="web/public/data", help="Directory of exported JSONs")
     p_rep.add_argument("--figures-dir", type=str, default="figures", help="Output directory for figures")
+    p_rep.add_argument("--date", type=str, default="latest", help="Snapshot date (YYYY-MM-DD, 'latest', or 'today')")
+    p_rep.add_argument("--collector", type=str, default="rrc06", help="Collector name")
+    p_rep.add_argument("--country", type=str, default="IN", help="Focus country code")
+    p_rep.add_argument("--sync", action="store_true", help="Ingest & validate today's (or --date's) live snapshot before plotting")
+    p_rep.add_argument("--refresh", action="store_true", help="Force re-export of JSON analytics before plotting")
 
     # 14. export
     p_exp = subparsers.add_parser("export", help="Write static dashboard JSON into web/public/data/")
@@ -338,9 +343,24 @@ def main(argv: Optional[List[str]] = None) -> int:
         return 0
 
     if cmd == "report":
+        target_date: Optional[str] = args.date
+        if args.sync:
+            if target_date in (None, "latest", "today"):
+                target_date = datetime.now().strftime("%Y-%m-%d")
+            logger.info("Syncing live data for %s (%s)...", target_date, args.collector)
+            ingest_rpki(target_date, data_dir, raw_dir)
+            ingest_meta(target_date[:7], data_dir, raw_dir)
+            ingest_bgp(target_date, args.collector, data_dir, raw_dir)
+            run_validation(target_date, args.collector, data_dir)
+            run_detection(target_date, args.collector, data_dir)
         generated = generate_all_reports(
             json_dir=Path(args.json_dir),
             figures_dir=Path(args.figures_dir),
+            data_dir=data_dir,
+            snapshot_date=target_date,
+            collector=args.collector,
+            country=args.country,
+            force_refresh=args.refresh or args.sync,
         )
         for p in generated:
             print(f"Generated: {p}")

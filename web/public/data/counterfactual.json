@@ -1,0 +1,47 @@
+{
+  "date": "2026-09-01",
+  "collector": "rrc06",
+  "anti_circular_topology_month": "2026-08",
+  "scenarios": {
+    "S0": {
+      "scenario": "S0",
+      "is_upper_bound_only": false,
+      "total_routes_evaluated": 6751923,
+      "valid_paths": 14913,
+      "invalid_paths": 4172,
+      "unknown_paths": 6732838,
+      "valid_pct": 0.22,
+      "repaired_down_ramps": 14913
+    },
+    "S1": {
+      "scenario": "S1",
+      "is_upper_bound_only": false,
+      "total_routes_evaluated": 6751923,
+      "valid_paths": 15680,
+      "invalid_paths": 216015,
+      "unknown_paths": 6520228,
+      "valid_pct": 0.23,
+      "repaired_down_ramps": 15680
+    },
+    "S2": {
+      "scenario": "S2",
+      "is_upper_bound_only": false,
+      "total_routes_evaluated": 6751923,
+      "valid_paths": 297155,
+      "invalid_paths": 2270534,
+      "unknown_paths": 4184234,
+      "valid_pct": 4.4,
+      "repaired_down_ramps": 297155
+    },
+    "S3": {
+      "scenario": "S3",
+      "is_upper_bound_only": true,
+      "total_routes_evaluated": 6751923,
+      "valid_paths": 2259722,
+      "invalid_paths": 3091876,
+      "unknown_paths": 1400325,
+      "valid_pct": 33.47,
+      "repaired_down_ramps": 2259722
+    }
+  }
+}

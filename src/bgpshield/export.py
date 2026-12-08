@@ -97,9 +97,18 @@ def export_dashboard_data(
     else:
         status_report[str(incidents_file)] = f"skipped (missing topology for {prev_month})"
 
-    # 6. Longitudinal Time-Series
+    # 6. Longitudinal Time-Series (auto-discover all validated dates if not specified)
     longitudinal_file = out_dir / "longitudinal.json"
-    dates_to_scan = longitudinal_dates if longitudinal_dates else [date_str]
+    if longitudinal_dates:
+        dates_to_scan = longitudinal_dates
+    else:
+        aspa_root = data_dir / "aspa_results"
+        discovered = (
+            sorted(p.name.split("=", 1)[1] for p in aspa_root.glob("date=*") if p.is_dir())
+            if aspa_root.exists()
+            else []
+        )
+        dates_to_scan = discovered if discovered else [date_str]
     series = analyze_longitudinal(dates_to_scan, collector, data_dir, export_json_path=longitudinal_file)
     if series:
         status_report[str(longitudinal_file)] = "written"
