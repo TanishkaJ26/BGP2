@@ -27,7 +27,7 @@ DEFAULT_FIXTURE = {
     "counts": {
         "routes": 6751923,
         "rov_valid": 4812513,
-        "aspa_invalid": 17865,
+        "aspa_invalid": 4172,
     },
 }
 

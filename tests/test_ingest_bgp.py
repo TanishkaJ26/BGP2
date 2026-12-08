@@ -76,3 +76,37 @@ def test_parse_mrt_entry_as_set():
     assert len(parsed) == 1
     route = parsed[0]
     assert route["is_invalid_as_set"] is True
+
+
+def test_parse_mrt_entry_mrtparse_v2_format():
+    # Real mrtparse >= 2.0 format: {code: name} dicts and string ASNs
+    mock_entry = MagicMock()
+    mock_entry.data = {
+        "prefix": "7.0.0.0",
+        "length": 8,
+        "rib_entries": [
+            {
+                "peer_index": 3,
+                "path_attributes": [
+                    {
+                        "type": {2: "AS_PATH"},
+                        "value": [
+                            {
+                                "type": {2: "AS_SEQUENCE"},
+                                "value": ["2497", "3356", "749"],
+                            }
+                        ],
+                    }
+                ],
+            }
+        ],
+    }
+
+    parsed = list(parse_mrt_entry(mock_entry, "2026-09-01", "rrc06"))
+    assert len(parsed) == 1
+    route = parsed[0]
+    assert route["prefix"] == "7.0.0.0/8"
+    assert route["as_path"] == [749, 3356, 2497]
+    assert route["origin_asn"] == 749
+    assert route["peer_asn"] == 2497
+    assert route["is_invalid_as_set"] is False

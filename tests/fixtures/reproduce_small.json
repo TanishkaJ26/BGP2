@@ -1,0 +1,11 @@
+{
+  "date": "2026-09-01",
+  "collector": "rrc06",
+  "budget_seconds": 1800,
+  "counts": {
+    "routes": 6751923,
+    "rov_valid": 4812513,
+    "aspa_invalid": 4172,
+    "leaks": 429211
+  }
+}

@@ -1,11 +1,12 @@
 """
 src/bgpshield/ingest/rpki.py
 Ingestion engine for daily RPKI VRPs and ASPA attestation records.
-Source archive: https://ftp.ripe.net/rpki/
+Source archive: https://ftp.ripe.net/rpki/ (Routinator output.json.xz across all 5 TAs)
 """
 
 import json
 import logging
+import lzma
 from pathlib import Path
 from typing import Any, Dict, List, Set, Tuple
 import pyarrow as pa
@@ -16,23 +17,23 @@ from bgpshield.net import download_file
 logger = logging.getLogger(__name__)
 
 RIPE_RPKI_BASE_URL = "https://ftp.ripe.net/rpki"
+TRUST_ANCHORS = ("afrinic", "apnic", "arin", "lacnic", "ripencc")
 
 
-def get_rpki_archive_url(date_str: str) -> str:
+def get_rpki_archive_url(date_str: str, ta: str = "ripencc") -> str:
     """
-    Constructs the standard daily RPKI validator JSON dump URL.
-    Format: YYYY/MM/DD/repo-YYYYMMDD.json or validator-YYYYMMDD.json
+    Constructs the verified RIPE NCC daily Routinator JSON dump URL for a Trust Anchor.
+    Format: https://ftp.ripe.net/rpki/{ta}.tal/YYYY/MM/DD/output.json.xz
     """
     year, month, day = date_str.split("-")
-    filename = f"repo-{year}{month}{day}T000000Z.json"
-    return f"{RIPE_RPKI_BASE_URL}/ripencc.tal/{year}/{month}/{day}/{filename}"
+    return f"{RIPE_RPKI_BASE_URL}/{ta}.tal/{year}/{month}/{day}/output.json.xz"
 
 
 def parse_rpki_payload(
-    json_data: Dict[str, Any], date_str: str
+    json_data: Dict[str, Any], date_str: str, default_ta: str = "ripencc"
 ) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
     """
-    Parses raw RPKI validator JSON into structured VRP and ASPA records.
+    Parses raw Routinator RPKI JSON into structured VRP and ASPA records.
     """
     vrp_records: List[Dict[str, Any]] = []
     aspa_records: List[Dict[str, Any]] = []
@@ -54,7 +55,7 @@ def parse_rpki_payload(
                 "prefix": prefix,
                 "max_length": int(max_len) if max_len is not None else int(prefix.split("/")[1]),
                 "origin_asn": origin_asn,
-                "ta": roa.get("ta", "ripencc"),
+                "ta": roa.get("ta", default_ta),
             })
         except (ValueError, IndexError):
             continue
@@ -83,7 +84,7 @@ def parse_rpki_payload(
                 "date": date_str,
                 "customer_as": customer_as,
                 "provider_asns": sorted(list(set(provider_asns))),
-                "ta": item.get("ta", "ripencc"),
+                "ta": item.get("ta", default_ta),
             })
         except (ValueError, AttributeError):
             continue
@@ -120,12 +121,13 @@ ASPA_SCHEMA = pa.schema([
 
 def ingest_rpki(date_str: str, data_dir: Path, raw_cache_dir: Path, force: bool = False) -> Tuple[Path, Path]:
     """
-    Downloads and partitions RPKI VRP and ASPA data for a specific date.
+    Downloads and partitions RPKI VRP and ASPA data across all 5 RIR Trust Anchors.
     Writes:
       - data/vrps/date=YYYY-MM-DD/vrps.parquet
       - data/aspas/date=YYYY-MM-DD/aspas.parquet
     """
     data_dir = Path(data_dir)
+    raw_cache_dir = Path(raw_cache_dir)
     vrp_target = data_dir / "vrps" / f"date={date_str}" / "vrps.parquet"
     aspa_target = data_dir / "aspas" / f"date={date_str}" / "aspas.parquet"
 
@@ -133,33 +135,41 @@ def ingest_rpki(date_str: str, data_dir: Path, raw_cache_dir: Path, force: bool 
         logger.info("RPKI tables already exist for %s", date_str)
         return vrp_target, aspa_target
 
-    url = get_rpki_archive_url(date_str)
-    raw_file = raw_cache_dir / f"rpki_{date_str}.json"
+    all_vrps: List[Dict[str, Any]] = []
+    all_aspas: List[Dict[str, Any]] = []
 
-    download_file(url, raw_file, force=force)
+    for ta in TRUST_ANCHORS:
+        url = get_rpki_archive_url(date_str, ta=ta)
+        raw_file = raw_cache_dir / f"rpki_{date_str}_{ta}.json.xz"
 
-    with open(raw_file, "r", encoding="utf-8") as f:
-        payload = json.load(f)
+        download_file(url, raw_file, force=force)
 
-    vrps, aspas = parse_rpki_payload(payload, date_str)
+        with lzma.open(raw_file, "rt", encoding="utf-8") as f:
+            payload = json.load(f)
 
-    save_as_parquet(vrps, vrp_target, VRP_SCHEMA)
-    save_as_parquet(aspas, aspa_target, ASPA_SCHEMA)
+        vrps, aspas = parse_rpki_payload(payload, date_str, default_ta=ta)
+        all_vrps.extend(vrps)
+        all_aspas.extend(aspas)
 
-    logger.info("Ingested %d VRPs and %d ASPA records for %s", len(vrps), len(aspas), date_str)
+    save_as_parquet(all_vrps, vrp_target, VRP_SCHEMA)
+    save_as_parquet(all_aspas, aspa_target, ASPA_SCHEMA)
+
+    logger.info("Ingested %d VRPs and %d ASPA records for %s across %d TAs", len(all_vrps), len(all_aspas), date_str, len(TRUST_ANCHORS))
     return vrp_target, aspa_target
 
 
 def load_aspa_dict(aspa_parquet_path: Path) -> Dict[int, Set[int]]:
     """
-    Helper function to load an ASPA Parquet table directly into an in-memory
-    mapping: customer_asn -> set(provider_asns) for verify_aspa_path().
+    Loads an ASPA Parquet table into an in-memory mapping:
+    customer_asn -> union of provider_asns across all valid ASPA records (U-SPAS).
     """
     table = pq.read_table(aspa_parquet_path)
     aspa_dict: Dict[int, Set[int]] = {}
     pydict = table.to_pydict()
 
     for cust, provs in zip(pydict["customer_as"], pydict["provider_asns"]):
-        aspa_dict[cust] = set(provs)
+        if cust not in aspa_dict:
+            aspa_dict[cust] = set()
+        aspa_dict[cust].update(provs)
 
     return aspa_dict

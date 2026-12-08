@@ -46,13 +46,26 @@ def get_collector_url(collector: str, date_str: str) -> str:
     return template.format(year=year, month=month, day=day)
 
 
+def _extract_type_code(type_field: Any) -> Optional[int]:
+    """Extracts integer type code from mrtparse type dicts ({2: 'AS_PATH'} or {'value': 2})."""
+    if isinstance(type_field, int):
+        return type_field
+    if isinstance(type_field, dict):
+        if "value" in type_field and isinstance(type_field["value"], int):
+            return type_field["value"]
+        # mrtparse >= 2.0 format: {2: 'AS_PATH'}
+        for k in type_field.keys():
+            if isinstance(k, int):
+                return k
+    return None
+
+
 def parse_mrt_entry(entry: Any, date_str: str, collector: str) -> Iterator[Dict[str, Any]]:
     """
     Parses a single TABLE_DUMP_V2 RIB entry from mrtparse.
     Extracts prefix, peer, and applies origin-first path normalization.
     """
     data = entry.data
-    # TABLE_DUMP_V2 subtype RIB_IPV4_UNICAST (2) or RIB_IPV6_UNICAST (4)
     if not isinstance(data, dict) or "rib_entries" not in data:
         return
 
@@ -60,25 +73,23 @@ def parse_mrt_entry(entry: Any, date_str: str, collector: str) -> Iterator[Dict[
     peer_entries = data.get("rib_entries", [])
 
     for p_entry in peer_entries:
-        peer_index = p_entry.get("peer_index", 0)
-        # BGP Path Attributes (type 2 is AS_PATH)
         as_path_raw: List[int] = []
         has_as_set = False
 
         for attr in p_entry.get("path_attributes", []):
-            attr_type = attr.get("type", {})
-            if isinstance(attr_type, dict) and attr_type.get("value") == 2:
-                # AS_PATH found
+            attr_code = _extract_type_code(attr.get("type"))
+            if attr_code == 2:  # BGP Path Attribute 2 = AS_PATH
                 for seg in attr.get("value", []):
-                    seg_type = seg.get("type", {})
-                    seg_val = seg_type.get("value") if isinstance(seg_type, dict) else seg_type
+                    seg_code = _extract_type_code(seg.get("type"))
                     # Type 1 = AS_SET, Type 2 = AS_SEQUENCE
-                    if seg_val == 1:
+                    if seg_code == 1:
                         has_as_set = True
-                    elif seg_val == 2:
+                    elif seg_code == 2:
                         for asn in seg.get("value", []):
                             if isinstance(asn, int):
                                 as_path_raw.append(asn)
+                            elif isinstance(asn, str) and asn.isdigit():
+                                as_path_raw.append(int(asn))
 
         # Normalize receiver-first wire path to origin-first & collapse prepends
         norm_path, is_invalid = normalize_as_path(as_path_raw, has_as_set=has_as_set)

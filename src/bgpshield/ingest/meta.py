@@ -16,7 +16,7 @@ from bgpshield.net import download_file
 
 logger = logging.getLogger(__name__)
 
-CAIDA_AS_REL_BASE = "https://publicdata.caida.org/datasets/as-relationships/serial-2"
+CAIDA_AS_REL_BASE = "https://publicdata.caida.org/datasets/as-relationships/serial-2/{ym}01.as-rel2.txt.bz2"
 CAIDA_AS_RANK_BASE = "https://publicdata.caida.org/datasets/as-rank"
 RIR_STATS_URL = "https://ftp.ripe.net/pub/stats/ripencc/delegated-ripencc-extended-latest"
 
@@ -121,8 +121,8 @@ def ingest_meta(
 
     # Ingest CAIDA Relationships
     ym_compact = target_rel_month.replace("-", "")
-    rel_filename = f"{ym_compact}01.as-rel.txt.bz2"
-    rel_url = f"{CAIDA_AS_REL_BASE}/{target_rel_month[:4]}/{rel_filename}"
+    rel_filename = f"{ym_compact}01.as-rel2.txt.bz2"
+    rel_url = CAIDA_AS_REL_BASE.format(ym=ym_compact)
     cached_rel = raw_cache_dir / rel_filename
 
     download_file(rel_url, cached_rel, force=force)
