@@ -21,6 +21,7 @@ def test_cli_parser_subcommands():
     parser = build_parser()
     expected = {
         "version",
+        "live",
         "ingest-rpki",
         "ingest-bgp",
         "ingest-meta",

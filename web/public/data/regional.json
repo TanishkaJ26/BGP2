@@ -1,125 +1,116 @@
 {
   "country": "IN",
-  "total_country_networks": 61,
-  "spearmans_rho_cone_vs_adoption": 0.0327,
+  "total_country_networks": 6334,
+  "spearmans_rho_cone_vs_adoption": 0.0968,
   "top_transit_evaluated": 15,
-  "top_transit_adopters": 1,
+  "top_transit_adopters": 0,
   "top_transit_networks": [
     {
-      "asn": 212306,
-      "customer_cone_size": 6,
-      "global_rank": 4760,
+      "asn": 9498,
+      "customer_cone_size": 39453,
+      "global_rank": 56,
       "has_aspa_record": false,
       "authorized_providers": []
     },
     {
-      "asn": 203020,
-      "customer_cone_size": 5,
-      "global_rank": 5341,
+      "asn": 4755,
+      "customer_cone_size": 39108,
+      "global_rank": 58,
       "has_aspa_record": false,
       "authorized_providers": []
     },
     {
-      "asn": 215228,
-      "customer_cone_size": 3,
-      "global_rank": 7804,
-      "has_aspa_record": true,
-      "authorized_providers": [
-        12956,
-        43298,
-        59796,
-        133275,
-        136946,
-        149240,
-        212895,
-        219331
-      ]
-    },
-    {
-      "asn": 215030,
-      "customer_cone_size": 2,
-      "global_rank": 11583,
+      "asn": 24309,
+      "customer_cone_size": 29147,
+      "global_rank": 299,
       "has_aspa_record": false,
       "authorized_providers": []
     },
     {
-      "asn": 39486,
-      "customer_cone_size": 1,
-      "global_rank": 29916,
+      "asn": 18209,
+      "customer_cone_size": 29142,
+      "global_rank": 314,
       "has_aspa_record": false,
       "authorized_providers": []
     },
     {
-      "asn": 44144,
-      "customer_cone_size": 1,
-      "global_rank": 32503,
+      "asn": 55836,
+      "customer_cone_size": 19673,
+      "global_rank": 380,
       "has_aspa_record": false,
       "authorized_providers": []
     },
     {
-      "asn": 44331,
-      "customer_cone_size": 1,
-      "global_rank": 32605,
+      "asn": 9583,
+      "customer_cone_size": 19390,
+      "global_rank": 381,
       "has_aspa_record": false,
       "authorized_providers": []
     },
     {
-      "asn": 197555,
-      "customer_cone_size": 1,
-      "global_rank": 54172,
+      "asn": 18229,
+      "customer_cone_size": 19036,
+      "global_rank": 382,
       "has_aspa_record": false,
       "authorized_providers": []
     },
     {
-      "asn": 200169,
-      "customer_cone_size": 1,
-      "global_rank": 55912,
+      "asn": 55410,
+      "customer_cone_size": 18482,
+      "global_rank": 384,
       "has_aspa_record": false,
       "authorized_providers": []
     },
     {
-      "asn": 202340,
-      "customer_cone_size": 1,
-      "global_rank": 57374,
+      "asn": 17762,
+      "customer_cone_size": 13685,
+      "global_rank": 431,
       "has_aspa_record": false,
       "authorized_providers": []
     },
     {
-      "asn": 204287,
-      "customer_cone_size": 1,
-      "global_rank": 58677,
+      "asn": 45820,
+      "customer_cone_size": 13548,
+      "global_rank": 435,
       "has_aspa_record": false,
       "authorized_providers": []
     },
     {
-      "asn": 206376,
-      "customer_cone_size": 1,
-      "global_rank": 60079,
+      "asn": 133296,
+      "customer_cone_size": 13026,
+      "global_rank": 447,
       "has_aspa_record": false,
       "authorized_providers": []
     },
     {
-      "asn": 207704,
-      "customer_cone_size": 1,
-      "global_rank": 60966,
+      "asn": 17439,
+      "customer_cone_size": 454,
+      "global_rank": 832,
       "has_aspa_record": false,
       "authorized_providers": []
     },
     {
-      "asn": 207990,
-      "customer_cone_size": 1,
-      "global_rank": 61129,
+      "asn": 9730,
+      "customer_cone_size": 436,
+      "global_rank": 841,
       "has_aspa_record": false,
       "authorized_providers": []
     },
     {
-      "asn": 209389,
-      "customer_cone_size": 1,
-      "global_rank": 62061,
+      "asn": 137085,
+      "customer_cone_size": 338,
+      "global_rank": 881,
+      "has_aspa_record": false,
+      "authorized_providers": []
+    },
+    {
+      "asn": 45117,
+      "customer_cone_size": 309,
+      "global_rank": 889,
       "has_aspa_record": false,
       "authorized_providers": []
     }
   ],
-  "date": "2026-09-01",
-  "anti_circular_metadata_month": "2026-08"
+  "date": "2026-12-08",
+  "anti_circular_metadata_month": "2026-11"
 }

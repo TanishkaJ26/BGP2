@@ -1,97 +1,97 @@
 {
-  "date": "2026-09-01",
+  "date": "2026-12-08",
   "collector": "rrc06",
-  "anti_circular_topology_month": "2026-08",
+  "anti_circular_topology_month": "2026-11",
   "record_completeness": {
-    "total_publishers_evaluated": 2822,
-    "publishers_missing_providers": 369,
-    "publisher_omission_pct": 13.08
+    "total_publishers_evaluated": 4517,
+    "publishers_missing_providers": 584,
+    "publisher_omission_pct": 12.93
   },
   "false_invalids": {
-    "total_aspa_invalids": 4172,
-    "structurally_sound_invalids": 3103,
-    "false_invalid_pct": 74.38
+    "total_aspa_invalids": 10959,
+    "structurally_sound_invalids": 9604,
+    "false_invalid_pct": 87.64
   },
   "top_omitted_providers": [
     {
-      "provider_asn": 215638,
-      "omitted_count": 34
+      "provider_asn": 6797,
+      "omitted_count": 72
     },
     {
-      "provider_asn": 212508,
-      "omitted_count": 26
+      "provider_asn": 37989,
+      "omitted_count": 36
+    },
+    {
+      "provider_asn": 39686,
+      "omitted_count": 29
     },
     {
       "provider_asn": 52025,
-      "omitted_count": 18
+      "omitted_count": 24
     },
     {
-      "provider_asn": 47498,
-      "omitted_count": 17
+      "provider_asn": 56584,
+      "omitted_count": 19
     },
     {
       "provider_asn": 286,
-      "omitted_count": 12
-    },
-    {
-      "provider_asn": 31561,
-      "omitted_count": 11
-    },
-    {
-      "provider_asn": 31230,
-      "omitted_count": 9
-    },
-    {
-      "provider_asn": 6204,
-      "omitted_count": 7
-    },
-    {
-      "provider_asn": 3356,
-      "omitted_count": 6
-    },
-    {
-      "provider_asn": 6461,
-      "omitted_count": 6
-    },
-    {
-      "provider_asn": 9002,
-      "omitted_count": 6
+      "omitted_count": 16
     },
     {
       "provider_asn": 174,
-      "omitted_count": 5
+      "omitted_count": 9
+    },
+    {
+      "provider_asn": 3356,
+      "omitted_count": 9
+    },
+    {
+      "provider_asn": 41441,
+      "omitted_count": 9
+    },
+    {
+      "provider_asn": 23764,
+      "omitted_count": 8
     },
     {
       "provider_asn": 3257,
-      "omitted_count": 5
-    },
-    {
-      "provider_asn": 35598,
-      "omitted_count": 5
-    },
-    {
-      "provider_asn": 32097,
-      "omitted_count": 4
-    },
-    {
-      "provider_asn": 6939,
-      "omitted_count": 4
+      "omitted_count": 8
     },
     {
       "provider_asn": 20473,
-      "omitted_count": 4
+      "omitted_count": 8
+    },
+    {
+      "provider_asn": 31230,
+      "omitted_count": 8
+    },
+    {
+      "provider_asn": 21030,
+      "omitted_count": 7
+    },
+    {
+      "provider_asn": 47498,
+      "omitted_count": 7
+    },
+    {
+      "provider_asn": 9002,
+      "omitted_count": 7
+    },
+    {
+      "provider_asn": 63199,
+      "omitted_count": 6
+    },
+    {
+      "provider_asn": 50263,
+      "omitted_count": 6
+    },
+    {
+      "provider_asn": 62610,
+      "omitted_count": 5
     },
     {
       "provider_asn": 13335,
-      "omitted_count": 4
-    },
-    {
-      "provider_asn": 50869,
-      "omitted_count": 4
-    },
-    {
-      "provider_asn": 51095,
-      "omitted_count": 4
+      "omitted_count": 5
     }
   ]
 }

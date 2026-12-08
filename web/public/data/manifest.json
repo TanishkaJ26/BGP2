@@ -1,8 +1,8 @@
 {
-  "snapshot_date": "2026-09-01",
+  "snapshot_date": "2026-12-08",
   "collector": "rrc06",
-  "anti_circular_topology_month": "2026-08",
-  "scope_caveat": "Measurements exported from single collector (rrc06) on 2026-09-01. Multi-collector aggregates in the manuscript are not directly comparable.",
+  "anti_circular_topology_month": "2026-11",
+  "scope_caveat": "Measurements exported from single collector (rrc06) on 2026-12-08. Multi-collector aggregates in the manuscript are not directly comparable.",
   "files": {
     "web\\public\\data\\aspa_adoption.json": "written",
     "web\\public\\data\\correctness.json": "written",

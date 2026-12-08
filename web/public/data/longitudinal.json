@@ -12,5 +12,33 @@
     "routes_valid": 14913,
     "routes_invalid": 4172,
     "routes_unknown": 6732838
+  },
+  {
+    "date": "2026-12-07",
+    "collector": "rrc06",
+    "vrp_count": 1043901,
+    "aspa_records_count": 4494,
+    "aspa_publishers_count": 4494,
+    "total_routes": 6899348,
+    "route_presence_pct": 44.01,
+    "adjacent_validation_pct": 4.27,
+    "end_to_end_valid_pct": 0.3,
+    "routes_valid": 20564,
+    "routes_invalid": 10904,
+    "routes_unknown": 6867880
+  },
+  {
+    "date": "2026-12-08",
+    "collector": "rrc06",
+    "vrp_count": 1044523,
+    "aspa_records_count": 4517,
+    "aspa_publishers_count": 4517,
+    "total_routes": 6902549,
+    "route_presence_pct": 44.2,
+    "adjacent_validation_pct": 4.28,
+    "end_to_end_valid_pct": 0.3,
+    "routes_valid": 20602,
+    "routes_invalid": 10959,
+    "routes_unknown": 6870988
   }
 ]
